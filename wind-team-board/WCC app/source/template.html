@@ -1,0 +1,806 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wind Park Projects</title>
+<style>
+:root{
+  --bg:#F1F6FE; --card:#fff; --cell:#F1F6FE; --cell-lab:#E2EDFC; --ink:#041E42; --muted:#5B6B83;
+  --hdr:#041E42; --hdr-fg:#fff; --top:#041E42; --top-fg:#fff; --top-muted:#ABCAF6;
+  --btn:#041E42; --btn-fg:#fff; --btn-hover:#0a2d5e; --soft:#E2EDFC; --soft-hover:#D5E5FA;
+  --badge:#041E42; --badge-fg:#ABCAF6; --focus:#ABCAF6; --chip:#E2EDFC; --chip-ok:#d9f7ea;
+  --green:#49D69D; --red:#E03E57; --shadow:rgba(4,30,66,.12);
+  --font:'Gellix','Century Gothic','Segoe UI',sans-serif;
+  color-scheme:light;
+}
+:root[data-theme=dark]{
+  --bg:#07101F; --card:#101D33; --cell:#18294A; --cell-lab:#213A66; --ink:#E6EEFB; --muted:#8FA3C2;
+  --hdr:#2B4C86; --hdr-fg:#fff; --top:#030B17; --top-fg:#fff; --top-muted:#8FB1E6;
+  --btn:#ABCAF6; --btn-fg:#041E42; --btn-hover:#C4DAF9; --soft:#1C3157; --soft-hover:#27427A;
+  --badge:#ABCAF6; --badge-fg:#041E42; --focus:#4C79C2; --chip:#1C3157; --chip-ok:#12412F; --shadow:rgba(0,0,0,.5);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:var(--font);color:var(--ink);background:var(--bg);min-height:100vh;font-size:clamp(14px,.55vw + 6px,17px)}
+button{font:inherit;cursor:pointer;border:0;color:inherit}
+input,select,textarea{font:inherit;color:var(--ink)}
+.btn{background:var(--btn);color:var(--btn-fg);padding:9px 16px;border-radius:999px;font-weight:700;transition:transform .12s,background .12s;display:inline-block}
+.btn:hover{transform:translateY(-1px);background:var(--btn-hover)}
+.btn.soft{background:var(--soft);color:var(--ink)}
+.btn.soft:hover{background:var(--soft-hover)}
+.btn.sm{padding:5px 11px;font-size:12px}
+.btn.green{background:var(--green);color:#041E42}
+.ico{background:transparent;width:28px;height:28px;border-radius:8px;color:var(--muted);font-size:15px;line-height:1}
+.ico:hover{background:var(--soft);color:var(--ink)}
+.ico.del:hover{background:rgba(224,62,87,.18);color:var(--red)}
+
+.top{background:var(--top);color:var(--top-fg);display:flex;align-items:flex-end;gap:6px;padding:14px clamp(16px,2.2vw,56px) 0;position:sticky;top:0;z-index:20}
+.brand{padding:0 clamp(22px,2.5vw,48px) 12px 0;white-space:nowrap}
+.brand svg{height:clamp(32px,2.4vw,48px);width:auto;display:block;shape-rendering:geometricPrecision;text-rendering:geometricPrecision}
+.brand small{display:block;color:var(--top-muted);font-size:clamp(12px,.8vw,15px);margin-top:7px;font-weight:700;letter-spacing:.02em}
+.tabs{display:flex;gap:4px;overflow-x:auto;flex:1}
+.tab{background:transparent;color:var(--top-muted);font-size:clamp(15px,.95vw,19px);padding:14px 20px;border-radius:12px 12px 0 0;display:flex;align-items:center;gap:8px;white-space:nowrap;font-weight:700}
+.tab:hover{background:rgba(255,255,255,.08)}
+.tab.on{background:var(--bg);color:var(--ink)}
+.tab .x{opacity:.6;font-size:13px;padding:0 3px;border-radius:6px}
+.tab .x:hover{opacity:1;background:rgba(128,128,128,.25)}
+.theme{align-self:center;margin-bottom:10px;background:rgba(255,255,255,.1);color:var(--top-fg);border-radius:999px;padding:8px 16px;font-size:clamp(13px,.85vw,16px);font-weight:700}
+.theme:hover{background:rgba(255,255,255,.2)}
+
+main{max-width:none;margin:0;padding:28px clamp(16px,2.2vw,56px) 80px}
+h1{font-size:30px;margin:0 0 4px}
+.lead{color:var(--muted);margin:0 0 24px}
+
+.tools{display:flex;gap:10px;align-items:center;margin-bottom:22px;flex-wrap:wrap}
+.search{flex:1;min-width:220px;max-width:380px;padding:10px 16px;border-radius:999px;border:0;background:var(--card);outline:2px solid transparent}
+.search:focus{outline-color:var(--focus)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:18px}
+.pcard{background:var(--card);border-radius:18px;padding:22px;cursor:pointer;position:relative;transition:transform .15s,box-shadow .15s;min-height:190px;display:flex;flex-direction:column;gap:10px}
+.pcard:hover{transform:translateY(-3px);box-shadow:0 10px 26px var(--shadow)}
+.pcard .badge{width:44px;height:44px;border-radius:14px;background:var(--badge);color:var(--badge-fg);display:grid;place-items:center;font-weight:700;font-size:18px}
+.pcard h3{margin:4px 0 0;font-size:19px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto}
+.chips.inl{margin:0}
+.chip{background:var(--chip);padding:4px 10px;border-radius:999px;font-size:12px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chip.ok{background:var(--chip-ok)}
+.chip.next{background:var(--green);color:#041E42;font-weight:700}
+.chip.next.dim{background:var(--chip);color:var(--muted);font-weight:400}
+.pcard .del{position:absolute;top:12px;right:12px;opacity:0}
+.pcard:hover .del{opacity:1}
+.pcard.new{background:var(--soft);align-items:center;justify-content:center;text-align:center;font-weight:700}
+.pcard.new .plus{font-size:38px;line-height:1}
+.empty{color:var(--muted)}
+
+.phead{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.phead .name{font-size:28px;font-weight:700;padding:2px 8px;border-radius:10px;outline:none;min-width:80px}
+.phead .name:hover,.phead .name:focus{background:var(--card)}
+.sp{flex:1}
+.folder{background:var(--card);border-radius:16px;padding:12px;display:flex;gap:10px;align-items:center;margin-bottom:22px;flex-wrap:wrap}
+.folder input{flex:1;min-width:260px;padding:10px 14px;border-radius:10px;border:0;background:var(--cell);outline:2px solid transparent}
+.folder input:focus{outline-color:var(--focus)}
+.tgrid{column-width:480px;column-gap:18px}
+.card{background:var(--card);border-radius:18px;padding:16px 16px 12px;min-width:0}
+.tgrid>.card{break-inside:avoid;margin-bottom:18px}
+.card.full{column-span:all}
+.chead{display:flex;align-items:center;gap:4px;margin-bottom:10px}
+.ttitle{font-weight:700;font-size:16px;padding:3px 8px;border-radius:8px;outline:none;flex:1;min-width:60px}
+.ttitle:hover,.ttitle:focus{background:var(--cell)}
+.chead .acts{display:flex;gap:2px;opacity:.35;transition:opacity .15s}
+.card:hover .chead .acts{opacity:1}
+.twrap{overflow-x:auto}
+table.t{border-collapse:separate;border-spacing:3px;width:100%}
+table.t td,table.t th{vertical-align:top;padding:0}
+.cell{padding:8px 10px;border-radius:8px;background:var(--cell);white-space:pre-wrap;word-break:break-word;min-height:34px;outline:2px solid transparent;min-width:90px}
+.cell:focus{outline-color:var(--focus)}
+.cell.lab{background:var(--cell-lab);font-weight:700}
+.cell.hdr{background:var(--hdr);color:var(--hdr-fg);font-weight:700}
+.rowx,.colx{opacity:0;transition:opacity .12s}
+.card:hover .rowx,.card:hover .colx{opacity:.7}
+.rowx:hover,.colx:hover{opacity:1!important}
+.colx{display:inline-block;margin:0 1px;height:18px;width:22px;font-size:11px;background:transparent;color:var(--muted);border-radius:6px}
+.cctl{text-align:center;white-space:nowrap}
+.rctl{display:flex;gap:1px;white-space:nowrap}
+.grab{cursor:grab}.grab:active{cursor:grabbing}
+tr.dropt .cell{outline:2px dashed var(--green)}
+td.cctl.dropt{background:var(--soft);border-radius:8px;outline:2px dashed var(--green)}
+tr.dragging{opacity:.45}
+.modal .rowx,.modal .colx{opacity:.6}
+.rowx{background:transparent;color:var(--muted);width:22px;height:22px;border-radius:6px}
+.rowx:hover,.colx:hover{color:var(--red)}
+.cfoot{display:flex;gap:8px;margin-top:8px}
+.coordhead{display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap;margin-bottom:6px}
+.coordhead .first{flex:1;min-width:120px;outline:none;font-weight:700;white-space:pre-wrap}
+.coordrest{outline:none;white-space:pre-wrap}
+.addtable{margin-top:20px}
+
+.ov{position:fixed;inset:0;background:rgba(4,12,26,.65);display:grid;place-items:center;z-index:50;padding:20px}
+.modal{background:var(--card);border-radius:20px;max-width:min(1100px,95vw);width:100%;max-height:92vh;display:flex;flex-direction:column;overflow:hidden}
+.mhead{background:var(--hdr);color:#fff;padding:16px 20px;display:flex;align-items:center;gap:12px}
+.mhead h2{margin:0;font-size:18px;flex:1}
+.mhead .ico{color:#ABCAF6}
+.mhead .ico:hover{background:rgba(255,255,255,.12);color:#fff}
+.mbar{padding:12px 20px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;background:var(--cell)}
+.mbody{padding:14px 20px;overflow:auto;flex:1}
+.mfoot{padding:12px 20px;color:var(--muted);font-size:12px;background:var(--cell)}
+.paste{width:100%;height:130px;border:0;border-radius:12px;background:var(--cell);padding:12px;font:12px/1.4 Consolas,monospace;outline:2px solid transparent;resize:vertical}
+.paste:focus{outline-color:var(--focus)}
+.map{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin:12px 0}
+.map label{display:flex;flex-direction:column;gap:4px;font-weight:700;font-size:12px}
+.map select,.sel{padding:8px;border-radius:10px;border:0;background:var(--cell)}
+.notice{background:var(--soft);border-radius:12px;padding:10px 14px;margin:8px 0}
+.count{font-weight:700;margin-left:auto}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--btn);color:var(--btn-fg);padding:11px 20px;border-radius:999px;z-index:99;box-shadow:0 8px 24px var(--shadow);font-weight:700}
+
+/* planning */
+.plan{display:grid;grid-template-columns:clamp(240px,16vw,330px) minmax(0,1fr) clamp(260px,19vw,380px);gap:22px;align-items:start}
+.side{position:sticky;top:110px}
+.side h3{margin:0 0 2px;font-size:16px}
+.side .per{color:var(--muted);font-size:12px;margin-bottom:12px}
+.hrow{display:flex;justify-content:space-between;gap:10px;padding:8px 10px;border-radius:10px;background:var(--cell);margin-bottom:4px}
+.hrow b{white-space:nowrap}
+.hrow.tot{background:var(--btn);color:var(--btn-fg);margin-top:8px}
+.calwrap{position:relative;display:inline-block}
+.caltitle{font-size:28px;font-weight:700;background:transparent;padding:4px 12px;border-radius:12px;display:flex;align-items:center;gap:10px}
+.caltitle:hover{background:var(--card)}
+.caltitle span{font-size:15px;color:var(--muted)}
+.calpop{position:absolute;top:100%;left:0;margin-top:6px;background:var(--card);border-radius:18px;padding:14px;box-shadow:0 16px 40px var(--shadow);z-index:30;width:320px}
+.calnav{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;font-weight:700}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center}
+.cal .wd{font-size:11px;color:var(--muted);padding:4px 0}
+.cal .d{background:transparent;border-radius:10px;height:38px;position:relative}
+.cal .d:hover{background:var(--soft)}
+.cal .d.out{color:var(--muted);opacity:.55}
+.cal .d.today{outline:2px solid var(--green)}
+.cal .d.sel{background:var(--btn);color:var(--btn-fg);font-weight:700}
+.cal .d.has::after{content:'';position:absolute;bottom:4px;left:50%;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:var(--green)}
+.daysp h3{margin:0 0 2px;font-size:16px}
+.daysp .per{color:var(--muted);font-size:12px;margin-bottom:12px}
+.drow{display:flex;gap:10px;align-items:center;width:100%;text-align:left;background:var(--cell);border-radius:10px;padding:8px 10px;margin-bottom:4px}
+.drow:hover{background:var(--soft)}
+.drow.on{background:var(--btn);color:var(--btn-fg)}
+.drow .dn{font-weight:700;white-space:nowrap}
+.drow .dp{flex:1;font-size:12px;opacity:.8;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.modal.wide{max-width:min(1300px,95vw)}
+.hist .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:16px}
+.tile{background:var(--soft);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:2px}
+.tile b{font-size:22px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tile span{color:var(--muted);font-size:12px}
+.hgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:16px;align-items:start}
+.card.inner,.inner{background:var(--cell);border-radius:14px;padding:14px}
+.card.inner h3{margin:0 0 10px;font-size:15px}
+.brow{display:grid;grid-template-columns:minmax(120px,40%) 1fr 70px;gap:10px;align-items:center;margin-bottom:7px}
+.brow .bl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.brow small{display:block;color:var(--muted);font-size:11px}
+.brow b{text-align:right;white-space:nowrap}
+.track{background:var(--card);border-radius:999px;height:12px;overflow:hidden}
+.fill{background:var(--btn);height:100%;border-radius:999px}
+.bk{margin:22px 2px 10px;font-size:16px}
+details.int{background:var(--soft);border-radius:14px;margin-bottom:10px;padding:0}
+details.int summary{list-style:none;cursor:pointer;display:flex;gap:12px;align-items:center;padding:12px 14px;flex-wrap:wrap}
+details.int summary::-webkit-details-marker{display:none}
+details.int summary::before{content:'▸';color:var(--muted)}
+details.int[open] summary::before{content:'▾'}
+.il{font-weight:700}.il em{font-style:normal;background:var(--green);color:#041E42;border-radius:999px;font-size:11px;padding:2px 8px;margin-left:8px}
+.ic{display:flex;gap:6px;flex-wrap:wrap;flex:1}
+details.int .hgrid{padding:0 14px 14px}
+.erow{display:grid;grid-template-columns:100px 130px 1fr 60px;gap:10px;padding:6px 0;align-items:start}
+.erow .et{white-space:pre-wrap}.erow b{text-align:right}
+.erow .ed{color:var(--muted)}
+.dayhead{display:flex;align-items:baseline;gap:14px;margin:18px 4px 14px;flex-wrap:wrap}
+.dayhead h2{margin:0;font-size:22px}
+.dayhead .tot{color:var(--muted);font-weight:700}
+.entry{display:grid;grid-template-columns:230px 1fr 110px 32px;gap:10px;align-items:start;background:var(--card);border-radius:16px;padding:12px;margin-bottom:10px}
+.psel,.phrs,.ptxt{width:100%;border:0;border-radius:10px;background:var(--cell);padding:10px 12px;outline:2px solid transparent}
+.ptxt{resize:none;min-height:44px;overflow:hidden;line-height:1.4}
+.psel:focus,.phrs:focus,.ptxt:focus{outline-color:var(--focus)}
+.phrs{text-align:right}
+.hlab{font-size:11px;color:var(--muted);margin:0 0 3px 4px}
+@media(max-width:1250px){.plan{grid-template-columns:260px minmax(0,1fr)}.daysp{grid-column:2}}
+@media(max-width:900px){.plan{grid-template-columns:1fr}.daysp{grid-column:1}.side{position:static}.entry{grid-template-columns:1fr 100px 32px}.entry .ptxt{grid-column:1/-1;order:3}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+/* ============ data ============ */
+const KEY='ewe_wind_projects_v1';
+const SEED=__SEED__;
+const uid=()=>Math.random().toString(36).slice(2,10);
+let state;
+function load(){
+  try{const s=localStorage.getItem(KEY); if(s){state=JSON.parse(s);return}}catch(e){}
+  state=JSON.parse(JSON.stringify(SEED));
+}
+let saveT;
+function save(){
+  clearTimeout(saveT);
+  saveT=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}},250);
+}
+function touch(p){p.updated=new Date().toISOString().slice(0,10);save()}
+load();
+migrate();
+
+/* ============ helpers ============ */
+function h(tag,attrs,...kids){
+  if(attrs==null||attrs.nodeType||Array.isArray(attrs)||typeof attrs!=='object'){kids.unshift(attrs);attrs={}}
+  const e=document.createElement(tag);
+  for(const [k,v] of Object.entries(attrs||{})){
+    if(k==='class')e.className=v;
+    else if(k.startsWith('on'))e.addEventListener(k.slice(2),v);
+    else if(v===true)e.setAttribute(k,'');
+    else if(v!==false&&v!=null)e.setAttribute(k,v);
+  }
+  for(const c of kids.flat()){ if(c==null||c===false)continue; e.append(c.nodeType?c:document.createTextNode(c)); }
+  return e;
+}
+function toast(msg){
+  document.querySelectorAll('.toast').forEach(t=>t.remove());
+  const t=h('div',{class:'toast'},msg);document.body.append(t);setTimeout(()=>t.remove(),3200);
+}
+function editable(el,value,onChange,plain=true){
+  el.contentEditable=plain?'plaintext-only':'true';
+  el.textContent=value||'';
+  el.addEventListener('input',()=>onChange(el.innerText.replace(/\n$/,'')));
+  el.addEventListener('paste',e=>{e.preventDefault();const t=(e.clipboardData||window.clipboardData).getData('text');document.execCommand('insertText',false,t)});
+  return el;
+}
+const lookup=(p,label)=>{
+  for(const t of p.tables)for(const r of t.rows)
+    if(r[0]&&r[0].v.trim().toLowerCase()===label.toLowerCase())return (r[1]&&r[1].v)||'';
+  return '';
+};
+const blankCell=()=>({v:''});
+
+/* ============ theme ============ */
+const THEME_KEY='wpp_theme';
+let theme=(()=>{try{const s=localStorage.getItem(THEME_KEY);if(s)return s}catch(e){}return window.matchMedia&&matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'})();
+document.documentElement.dataset.theme=theme;
+function toggleTheme(){
+  theme=theme==='dark'?'light':'dark';document.documentElement.dataset.theme=theme;
+  try{localStorage.setItem(THEME_KEY,theme)}catch(e){}
+  render();
+}
+const LOGO=`__LOGO__`;
+
+/* ============ migration of saved data to the newest structure ============ */
+function migrate(){
+  let changed=false;
+  if(!state.v||state.v<2){
+    state.projects.forEach(p=>{
+      const cols2=n=>n;
+      // 1) split "Wind data" into Local data / Long-term / MCP tables
+      const wi=p.tables.findIndex(t=>/^wind data/i.test(t.title)&&t.cols===3);
+      if(wi>=0){
+        const t=p.tables[wi],groups=[[],[],[]];let cur=0;
+        t.rows.forEach(r=>{
+          const lab=(r[0]&&r[0].v||'').toLowerCase();
+          if(/local/.test(lab))cur=0;else if(/long|reanalysis/.test(lab))cur=1;else if(/mcp/.test(lab))cur=2;
+          groups[cur].push([r[1]||{v:''},r[2]||{v:''}]);
+        });
+        const mk=(title,rows,w)=>({id:uid(),title:'Wind data · '+title,cols:2,header:false,labelCol:false,w,
+          rows:rows.length?rows:[[{v:''},{v:''}]]});
+        p.tables.splice(wi,1,mk('Local data',groups[0],'full'),mk('Long-term reanalysis data',groups[1],'half'),mk('MCP',groups[2],'half'));
+      }
+      // 2) "Avize: next" row right after "Avize"
+      const st=p.tables.find(t=>/^status dezvoltare/i.test(t.title));
+      if(st&&!st.rows.some(r=>r[0]&&/^avize:\s*next/i.test(r[0].v.trim()))){
+        const ai=st.rows.findIndex(r=>r[0]&&r[0].v.trim().toLowerCase()==='avize');
+        if(ai>=0)st.rows.splice(ai+1,0,Array.from({length:st.cols},(_,i)=>({v:i===0?'Avize: next':''})));
+      }
+    });
+    state.v=2;changed=true;
+  }
+  if(!state.planning){
+    state.planning={entries:[{id:uid(),date:'2026-11-23',project:'movileni',text:'Scaler ERA5',hours:1}]};changed=true;
+  }
+  if(changed)save();
+}
+
+/* ============ planning ============ */
+const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const WDAYS=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const parseISO=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const fmtH=n=>(Math.round(n*100)/100).toString().replace('.',',')+' h';
+const pl={sel:iso(new Date()),y:0,m:0,open:false,redraw:null};
+function period(s){
+  const d=parseISO(s);let y=d.getFullYear(),m=d.getMonth();
+  if(d.getDate()<21){m--;if(m<0){m=11;y--}}
+  const a=new Date(y,m,21),b=new Date(y,m+1,20);
+  return {a:iso(a),b:iso(b),da:a,db:b};
+}
+function parseHours(s){
+  s=String(s).trim().toLowerCase().replace(',','.');if(!s)return 0;
+  if(/^\d+(\.\d+)?$/.test(s))return parseFloat(s);
+  let m=s.match(/^(\d+):(\d{1,2})$/);if(m)return +m[1]+ +m[2]/60;
+  m=s.match(/^(\d+(?:\.\d+)?)\s*h\s*(\d{1,2})\s*(?:min|m)?$/);if(m)return parseFloat(m[1])+ +m[2]/60;
+  let h=0,f=false;
+  m=s.match(/(\d+(?:\.\d+)?)\s*h/);if(m){h+=parseFloat(m[1]);f=true}
+  m=s.match(/(\d+)\s*(?:min|m\b)/);if(m){h+=parseFloat(m[1])/60;f=true}
+  return f?h:0;
+}
+function planningView(){
+  const P=state.planning;
+  const wrap=h('div',{class:'plan'}),side=h('div',{class:'card side'}),main=h('div');
+  const days=h('div',{class:'card daysp'});wrap.append(side,main,days);
+  const pname=id=>{const p=proj(id);return p?p.name:(id?'(deleted project)':'(no project selected)')};
+
+  function drawSide(){
+    const per=period(pl.sel);
+    const sums={};
+    P.entries.forEach(e=>{if(e.date>=per.a&&e.date<=per.b&&e.hours>0)sums[e.project||'']=(sums[e.project||'']||0)+e.hours});
+    const keys=Object.keys(sums).sort((x,y)=>sums[y]-sums[x]);
+    const total=keys.reduce((s,k)=>s+sums[k],0);
+    side.innerHTML='';
+    side.append(h('h3','Hours per project'),
+      h('div',{class:'per'},per.da.getDate()+' '+MONTHS[per.da.getMonth()].slice(0,3)+' – '+per.db.getDate()+' '+MONTHS[per.db.getMonth()].slice(0,3)+' '+per.db.getFullYear()),
+      ...(keys.length?keys.map(k=>h('div',{class:'hrow'},h('span',pname(k)),h('b',fmtH(sums[k])))):[h('div',{class:'empty'},'No hours logged in this period yet.')]),
+      keys.length&&h('div',{class:'hrow tot'},h('span','Total'),h('b',fmtH(total))));
+    drawDays(per);
+  }
+  function drawDays(per){
+    days.innerHTML='';
+    const by={};
+    P.entries.forEach(e=>{if(e.date>=per.a&&e.date<=per.b&&(e.hours>0||e.text))(by[e.date]=by[e.date]||[]).push(e)});
+    const ds=Object.keys(by).sort().reverse();
+    days.append(h('h3','Days in this period'),h('div',{class:'per'},'Click a day to open it'),
+      ...(ds.length?ds.map(s=>{
+        const es=by[s],hrs=es.reduce((a,e)=>a+(e.hours||0),0),names=[...new Set(es.map(e=>pname(e.project)))].join(', ');
+        return h('button',{class:'drow'+(s===pl.sel?' on':''),onclick:()=>{pl.sel=s;pl.open=false;drawMain();drawSide()}},
+          h('span',{class:'dn'},dayLabel(s)),h('span',{class:'dp'},names),h('b',fmtH(hrs)))}):[h('div',{class:'empty'},'No entries in this period yet.')]));
+  }
+
+  function drawMain(){
+    main.innerHTML='';
+    const d=parseISO(pl.sel),today=iso(new Date());
+    // title + dropdown calendar
+    const cw=h('div',{class:'calwrap'});
+    cw.append(h('button',{class:'caltitle',onclick:e=>{e.stopPropagation();pl.open=!pl.open;pl.y=d.getFullYear();pl.m=d.getMonth();drawMain()}},
+      MONTHS[d.getMonth()]+' '+d.getFullYear(),h('span',pl.open?'▴':'▾')));
+    if(pl.open)cw.append(calPop(d));
+    main.append(h('div',{class:'phead'},cw,h('div',{class:'sp'}),
+      pl.sel!==today&&h('button',{class:'btn soft sm',onclick:()=>{pl.sel=today;pl.open=false;drawMain();drawSide()}},'Back to today'),
+      h('button',{class:'btn sm',onclick:historyModal},'🕘 See history')));
+
+    // day
+    const list=P.entries.filter(e=>e.date===pl.sel);
+    const tot=h('span',{class:'tot'});
+    const upd=()=>{tot.textContent=fmtH(P.entries.filter(e=>e.date===pl.sel).reduce((s,e)=>s+(e.hours||0),0))};upd();
+    main.append(h('div',{class:'dayhead'},h('h2',WDAYS[(d.getDay()+6)%7]+', '+d.getDate()+' '+MONTHS[d.getMonth()]+' '+d.getFullYear()),tot));
+
+    list.forEach(e=>{
+      const sel=h('select',{class:'psel',onchange:ev=>{e.project=ev.target.value;save();drawSide()}},
+        h('option',{value:''},'Select project…'),state.projects.map(p=>h('option',{value:p.id},p.name)));
+      sel.value=e.project||'';
+      const txt=h('textarea',{class:'ptxt',rows:1,placeholder:'What did you do?',oninput:ev=>{e.text=ev.target.value;fit(ev.target);save()}});
+      txt.value=e.text||'';
+      const hrs=h('input',{class:'phrs',inputmode:'decimal',placeholder:'hours',title:'e.g. 1.5, 1h30 or 45min',value:e.hours?String(e.hours).replace('.',','):'',
+        oninput:ev=>{e.hours=parseHours(ev.target.value);save();drawSide();upd()}});
+      main.append(h('div',{class:'entry'},sel,txt,hrs,
+        h('button',{class:'ico del',title:'Delete entry',onclick:()=>{P.entries.splice(P.entries.indexOf(e),1);save();drawMain();drawSide()}},'✕')));
+    });
+    main.append(h('button',{class:'btn',onclick:()=>{
+      P.entries.push({id:uid(),date:pl.sel,project:'',text:'',hours:0});save();drawMain();
+      const t=main.querySelectorAll('.psel');t[t.length-1].focus()}},'+ Add entry'));
+    requestAnimationFrame(()=>main.querySelectorAll('.ptxt').forEach(fit));
+  }
+  const fit=t=>{t.style.height='auto';t.style.height=t.scrollHeight+'px'};
+
+  function calPop(sel){
+    const pop=h('div',{class:'calpop',onclick:e=>e.stopPropagation()});
+    const go=n=>{pl.m+=n;if(pl.m<0){pl.m=11;pl.y--}if(pl.m>11){pl.m=0;pl.y++}drawMain()};
+    pop.append(h('div',{class:'calnav'},h('button',{class:'ico',onclick:()=>go(-1)},'‹'),h('span',MONTHS[pl.m]+' '+pl.y),h('button',{class:'ico',onclick:()=>go(1)},'›')));
+    const g=h('div',{class:'cal'});
+    WDAYS.forEach(w=>g.append(h('div',{class:'wd'},w.slice(0,2))));
+    const first=new Date(pl.y,pl.m,1),lead=(first.getDay()+6)%7,today=iso(new Date());
+    const has=new Set(P.entries.filter(e=>e.hours>0||e.text).map(e=>e.date));
+    for(let i=0;i<42;i++){
+      const day=new Date(pl.y,pl.m,1-lead+i),s=iso(day);
+      g.append(h('button',{class:'d'+(day.getMonth()!==pl.m?' out':'')+(s===today?' today':'')+(s===pl.sel?' sel':'')+(has.has(s)?' has':''),
+        onclick:()=>{pl.sel=s;pl.open=false;drawMain();drawSide()}},String(day.getDate())));
+    }
+    pop.append(g);return pop;
+  }
+  pl.redraw=()=>{if(pl.open){pl.open=false;drawMain()}};
+  drawSide();drawMain();
+  return wrap;
+}
+/* ============ planning history ============ */
+const MON3=d=>MONTHS[d.getMonth()].slice(0,3);
+const perLabel=o=>o.da.getDate()+' '+MON3(o.da)+(o.da.getFullYear()!==o.db.getFullYear()?' '+o.da.getFullYear():'')+' – '+o.db.getDate()+' '+MON3(o.db)+' '+o.db.getFullYear();
+const dayLabel=s=>{const d=parseISO(s);return WDAYS[(d.getDay()+6)%7].slice(0,3)+' '+d.getDate()+' '+MON3(d)};
+function historyData(){
+  const pn=id=>{const p=proj(id);return p?p.name:(id?'(deleted project)':'(no project selected)')};
+  const by={};
+  state.planning.entries.filter(e=>e.hours>0).forEach(e=>{
+    const per=period(e.date),o=by[per.a]||(by[per.a]={...per,tot:0,proj:{},entries:[]});
+    o.tot+=e.hours;o.proj[e.project||'']=(o.proj[e.project||'']||0)+e.hours;o.entries.push(e);
+  });
+  return {pn,list:Object.values(by).sort((x,y)=>y.a.localeCompare(x.a))};
+}
+function barRow(label,val,max,sub){
+  return h('div',{class:'brow'},h('span',{class:'bl'},label,sub&&h('small',sub)),
+    h('div',{class:'track'},h('div',{class:'fill',style:'width:'+(max?Math.max(2,val/max*100):0)+'%'})),h('b',fmtH(val)));
+}
+function historyModal(){
+  const {pn,list}=historyData();
+  const body=h('div',{class:'hist'});
+  const m=modal('Hours history',body,null);m.classList.add('wide');
+  const curA=period(iso(new Date())).a;
+  const all=list.reduce((s,o)=>s+o.tot,0);
+  const projAll={};list.forEach(o=>Object.entries(o.proj).forEach(([k,v])=>projAll[k]=(projAll[k]||0)+v));
+  const pk=Object.keys(projAll).sort((a,b)=>projAll[b]-projAll[a]);
+  m.insertBefore(h('div',{class:'mbar'},h('span',{class:'small'},'Every interval runs from the 21st to the 20th.'),h('span',{class:'sp'}),
+    h('button',{class:'btn sm',onclick:()=>exportHistory(list,pn)},'⬇ Export Excel')),m.querySelector('.mbody'));
+  if(!list.length){body.append(h('div',{class:'empty'},'Nothing logged yet. Add hours in the Planning tab and they will show up here.'));return}
+  const tile=(a,b)=>h('div',{class:'tile'},h('b',a),h('span',b));
+  body.append(h('div',{class:'tiles'},tile(fmtH(all),'logged overall'),tile(String(list.length),'intervals with hours'),tile(fmtH(all/list.length),'average per interval'),tile(pn(pk[0]),'most hours overall')));
+  const maxI=Math.max(...list.map(o=>o.tot)),maxP=projAll[pk[0]];
+  body.append(h('div',{class:'hgrid'},
+    h('div',{class:'card inner'},h('h3','Overall status by interval'),...list.map(o=>barRow(perLabel(o),o.tot,maxI,o.a===curA?'current interval':''))),
+    h('div',{class:'card inner'},h('h3','All intervals, by project'),...pk.map(k=>barRow(pn(k),projAll[k],maxP)))));
+  body.append(h('h3',{class:'bk'},'Breakdown by interval'));
+  list.forEach((o,i)=>{
+    const ks=Object.keys(o.proj).sort((a,b)=>o.proj[b]-o.proj[a]);
+    const d=h('details',{class:'int'});if(i===0)d.open=true;
+    d.append(h('summary',h('span',{class:'il'},perLabel(o),o.a===curA&&h('em','current')),h('span',{class:'ic'},ks.map(k=>h('span',{class:'chip'},pn(k)+' · '+fmtH(o.proj[k])))),h('b',fmtH(o.tot))));
+    const ents=o.entries.slice().sort((x,y)=>x.date.localeCompare(y.date));
+    d.append(h('div',{class:'hgrid'},
+      h('div',{class:'inner'},...ks.map(k=>barRow(pn(k),o.proj[k],o.tot,Math.round(o.proj[k]/o.tot*100)+'%'))),
+      h('div',{class:'inner ents'},...ents.map(e=>h('div',{class:'erow'},h('span',{class:'ed'},dayLabel(e.date)),h('span',{class:'ep'},pn(e.project)),h('span',{class:'et'},e.text||'–'),h('b',fmtH(e.hours)))))));
+    body.append(d);
+  });
+}
+function exportHistory(list,pn){
+  const asc=[...list].reverse(),pk=[...new Set(list.flatMap(o=>Object.keys(o.proj)))];
+  const ent=[['Date','Interval','Project','Task','Hours']];
+  asc.forEach(o=>o.entries.slice().sort((x,y)=>x.date.localeCompare(y.date)).forEach(e=>ent.push([e.date,perLabel(o),pn(e.project),e.text||'',e.hours])));
+  const sum=[['Project',...asc.map(perLabel),'Total'],...pk.map(k=>[pn(k),...asc.map(o=>o.proj[k]||0),asc.reduce((s,o)=>s+(o.proj[k]||0),0)]),
+    ['Total',...asc.map(o=>o.tot),asc.reduce((s,o)=>s+o.tot,0)]];
+  if(window.XLSX){const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(sum),'Summary');XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(ent),'Entries');XLSX.writeFile(wb,'Hours history.xlsx')}
+  else{const csv=ent.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n');
+    const a=h('a',{href:URL.createObjectURL(new Blob([csv],{type:'text/csv'})),download:'Hours history.csv'});document.body.append(a);a.click();a.remove()}
+}
+
+document.addEventListener('click',e=>{if(pl.open&&pl.redraw&&!e.target.closest('.calwrap'))pl.redraw()});
+
+/* ============ view state ============ */
+const popped=new URLSearchParams(location.hash.slice(1)).get('p');
+let view=popped?{mode:'project',id:popped}:{mode:'home'};
+let openTabs=[];
+const proj=id=>state.projects.find(p=>p.id===id);
+
+function render(){
+  const app=document.getElementById('app');app.innerHTML='';
+  if(!popped)app.append(topbar());
+  const m=h('main');app.append(m);
+  if(view.mode==='planning'&&!popped)m.append(planningView());
+  else if(view.mode==='project'&&proj(view.id))m.append(projectView(proj(view.id)));
+  else {view={mode:'home'};m.append(homeView())}
+}
+
+function topbar(){
+  const tabs=h('div',{class:'tabs'},
+    h('button',{class:'tab'+(view.mode==='home'?' on':''),onclick:()=>{view={mode:'home'};render()}},'Home'),
+    h('button',{class:'tab'+(view.mode==='planning'?' on':''),onclick:()=>{view={mode:'planning'};render()}},'Planning'),
+    openTabs.filter(id=>proj(id)).map(id=>h('button',{class:'tab'+(view.mode==='project'&&view.id===id?' on':''),onclick:()=>{view={mode:'project',id};render()}},
+      proj(id).name,
+      h('span',{class:'x',title:'Close tab',onclick:e=>{e.stopPropagation();openTabs=openTabs.filter(x=>x!==id);if(view.id===id)view={mode:'home'};render()}},'✕'))));
+  const brand=h('div',{class:'brand'});brand.innerHTML=LOGO+'<small>Wind Park Projects · Romania</small>';
+  return h('div',{class:'top'},brand,tabs,h('button',{class:'theme',title:'Switch light / dark',onclick:toggleTheme},theme==='dark'?'☀ Light':'☾ Dark'));
+}
+function openProject(id){if(!openTabs.includes(id))openTabs.push(id);view={mode:'project',id};render();window.scrollTo(0,0)}
+
+/* ============ home ============ */
+function homeView(){
+  const wrap=h('div');
+  let q='';
+  const grid=h('div',{class:'grid'});
+  const draw=()=>{
+    grid.innerHTML='';
+    const list=state.projects.filter(p=>p.name.toLowerCase().includes(q.toLowerCase()));
+    list.forEach(p=>{
+      const resp=lookup(p,'Responsabil'),lay=lookup(p,'# turbine layout curent'),nxt=lookup(p,'Avize: next').split('\n')[0];
+      grid.append(h('div',{class:'pcard',onclick:()=>openProject(p.id)},
+        h('button',{class:'ico del',title:'Delete project',onclick:e=>{e.stopPropagation();if(confirm('Delete project "'+p.name+'" and all its tables?')){state.projects=state.projects.filter(x=>x!==p);openTabs=openTabs.filter(x=>x!==p.id);save();render()}}},'🗑'),
+        h('div',{class:'badge'},(p.name[0]||'?').toUpperCase()),
+        h('h3',p.name),
+        lay&&h('div',lay.split('\n')[0]),
+        h('div',{class:'chips'},
+          resp&&h('span',{class:'chip'},'👤 '+resp),
+          h('span',{class:'chip next'+(nxt?'':' dim')},'Next: '+(nxt||'–')),
+          h('span',{class:'chip'+(p.coords&&p.coords.rows.length?' ok':'')},(p.coords?p.coords.rows.length:0)+' turbines'),
+          h('span',{class:'chip'+(p.folder?' ok':'')},p.folder?'Folder linked':'No folder yet'),
+          h('span',{class:'chip'},'Updated '+(p.updated||'-')))));
+    });
+    if(!q)grid.append(h('div',{class:'pcard new',onclick:newProject},h('div',{class:'plus'},'+'),'New project'));
+    if(q&&!list.length)grid.append(h('div',{class:'empty'},'No project matches "'+q+'".'));
+  };
+  wrap.append(h('h1','Your wind parks'),h('p',{class:'lead'},'Pick a project to see its summary, tables and turbine coordinates.'),
+    h('div',{class:'tools'},
+      h('input',{class:'search',placeholder:'Search projects…',oninput:e=>{q=e.target.value;draw()}}),
+      h('button',{class:'btn soft sm',onclick:exportBackup},'Save backup (.json)'),
+      h('label',{class:'btn soft sm'},'Restore backup',h('input',{type:'file',accept:'.json',style:'display:none',onchange:importBackup}))),
+    grid);
+  draw();
+  return wrap;
+}
+function newProject(){
+  const inp=h('input',{class:'search',placeholder:'e.g. RO-Baneasa',style:'width:100%;max-width:none'});
+  const go=()=>{
+    const name=inp.value.trim();if(!name)return;
+    const base=state.projects[0]; // reuse the Movileni structure, emptied
+    const tables=base?JSON.parse(JSON.stringify(base.tables)).map(t=>({...t,id:uid(),rows:t.rows.map((r,ri)=>r.map((c,ci)=>({...c,v:(t.header&&ri===0)||(t.labelCol&&ci===0)?c.v:''})))})):[];
+    const p={id:uid(),name,folder:'',updated:new Date().toISOString().slice(0,10),tables,
+      coords:base?{cols:[...base.coords.cols],rows:[]}:{cols:['User label','Y (east)','X (north)','Z [m]'],rows:[]}};
+    state.projects.push(p);save();closeModal();openProject(p.id);
+  };
+  inp.addEventListener('keydown',e=>{if(e.key==='Enter')go()});
+  modal('New project',[h('p','Name of the wind park. It starts with the same tables as your Movileni summary, empty, ready to fill in.'),inp],[h('button',{class:'btn',onclick:go},'Create project')],true);
+  setTimeout(()=>inp.focus(),30);
+}
+function exportBackup(){
+  const a=h('a',{href:URL.createObjectURL(new Blob([JSON.stringify(state,null,1)],{type:'application/json'})),download:'wind-park-projects-backup.json'});
+  document.body.append(a);a.click();a.remove();toast('Backup saved to your Downloads');
+}
+function importBackup(e){
+  const f=e.target.files[0];if(!f)return;
+  f.text().then(t=>{try{const s=JSON.parse(t);if(!s.projects)throw 0;state=s;save();render();toast('Backup restored')}catch(_){toast('That file is not a valid backup')}});
+}
+
+/* ============ project ============ */
+function projectView(p){
+  const wrap=h('div');
+  const chipBox=h('div',{class:'chips inl'});drawChips(p,chipBox);curChips={p,box:chipBox};
+  const name=h('div',{class:'name'});
+  editable(name,p.name,v=>{p.name=v.trim()||'Untitled';touch(p)});
+  name.addEventListener('blur',()=>{if(!popped)render()});
+  name.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();name.blur()}});
+  wrap.append(h('div',{class:'phead'},
+    !popped&&h('button',{class:'btn soft sm',onclick:()=>{view={mode:'home'};render()}},'← Home'),
+    name,chipBox,h('div',{class:'sp'}),
+    !popped&&h('button',{class:'btn soft sm',title:'Open this project in its own window',onclick:()=>window.open(location.href.split('#')[0]+'#p='+p.id,'proj_'+p.id,'width=1250,height=880')},'⧉ Pop out')));
+
+  const path=h('input',{placeholder:'Paste the project folder path here…',value:p.folder||'',spellcheck:'false',
+    oninput:e=>{p.folder=e.target.value.trim();touch(p)}});
+  wrap.append(h('div',{class:'folder'},
+    h('button',{class:'btn',onclick:()=>goFolder(p)},'📁 Go to project folder'),path));
+
+  const g=h('div',{class:'tgrid'});
+  p.tables.forEach((t,i)=>g.append(tableCard(p,t,i)));
+  wrap.append(g,h('button',{class:'btn soft addtable',onclick:()=>{
+    p.tables.push({id:uid(),title:'New table',cols:2,header:true,labelCol:false,w:'half',rows:[[{v:'Column 1'},{v:'Column 2'}],[blankCell(),blankCell()]]});touch(p);render()}},'+ Add table'));
+  return wrap;
+}
+let curChips=null;
+function drawChips(p,box){
+  const r=lookup(p,'Responsabil'),n=lookup(p,'Avize: next').split('\n')[0];
+  box.innerHTML='';
+  box.append(h('span',{class:'chip'},'👤 '+(r||'–')),h('span',{class:'chip next'+(n?'':' dim')},'Next: '+(n||'–')));
+}
+function goFolder(p){
+  const path=(p.folder||'').trim();
+  if(!path){toast('Add the folder path first');return}
+  const done=()=>toast('Path copied. In File Explorer press Ctrl+L, paste, Enter');
+  (navigator.clipboard?navigator.clipboard.writeText(path):Promise.reject()).then(done).catch(()=>{
+    const ta=h('textarea',{style:'position:fixed;opacity:0'},path);document.body.append(ta);ta.select();document.execCommand('copy');ta.remove();done();});
+  try{window.open('file:///'+path.replace(/\\/g,'/'),'_blank')}catch(e){}
+}
+
+/* drag & drop to reorder rows / columns; "+" inserts one right after */
+let dnd=null;
+function sortable(handle,zone,kind,idx,owner,move){
+  handle.draggable=true;
+  handle.addEventListener('dragstart',e=>{dnd={kind,idx,owner};e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain','x');if(kind==='row')zone.classList.add('dragging')});
+  handle.addEventListener('dragend',()=>{dnd=null;document.querySelectorAll('.dragging,.dropt').forEach(x=>x.classList.remove('dragging','dropt'))});
+  zone.addEventListener('dragover',e=>{if(dnd&&dnd.kind===kind&&dnd.owner===owner){e.preventDefault();zone.classList.add('dropt')}});
+  zone.addEventListener('dragleave',e=>{if(!zone.contains(e.relatedTarget))zone.classList.remove('dropt')});
+  zone.addEventListener('drop',e=>{e.preventDefault();zone.classList.remove('dropt');
+    if(dnd&&dnd.kind===kind&&dnd.owner===owner&&dnd.idx!==idx){const f=dnd.idx;dnd=null;move(f,idx)}});
+}
+function colCtl(owner,i,o){
+  const td=h('td',{class:'cctl'}),dh=h('button',{class:'colx grab',title:'Drag to move this column'},'⠿');
+  sortable(dh,td,'col',i,owner,o.move);
+  td.append(dh,h('button',{class:'colx',title:'Insert a column after this one',onclick:o.ins},'+'),h('button',{class:'colx',title:'Delete this column',onclick:o.del},'✕'));
+  return td;
+}
+function rowCtl(tr,owner,i,o){
+  const td=h('td'),box=h('div',{class:'rctl'}),dh=h('button',{class:'rowx grab',title:'Drag to move this row'},'⠿');
+  sortable(dh,tr,'row',i,owner,o.move);
+  box.append(dh,h('button',{class:'rowx',title:'Insert a row below',onclick:o.ins},'+'),h('button',{class:'rowx',title:'Delete this row',onclick:o.del},'✕'));
+  td.style.width='1%';td.append(box);return td;
+}
+
+function tableCard(p,t,ti){
+  const card=h('div',{class:'card '+(t.w==='full'?'full':'')});
+  const title=h('div',{class:'ttitle'});editable(title,t.title,v=>{t.title=v;touch(p)});
+  title.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();title.blur()}});
+  const mv=d=>{const j=ti+d;if(j<0||j>=p.tables.length)return;[p.tables[ti],p.tables[j]]=[p.tables[j],p.tables[ti]];touch(p);render()};
+  card.append(h('div',{class:'chead'},title,h('div',{class:'acts'},
+    h('button',{class:'ico',title:'Move up',onclick:()=>mv(-1)},'↑'),
+    h('button',{class:'ico',title:'Move down',onclick:()=>mv(1)},'↓'),
+    h('button',{class:'ico',title:t.w==='full'?'Make half width':'Make full width',onclick:()=>{t.w=t.w==='full'?'half':'full';touch(p);render()}},'↔'),
+    h('button',{class:'ico',title:t.header?'First row is not a header':'Use first row as header',onclick:()=>{t.header=!t.header;touch(p);render()}},'H'),
+    h('button',{class:'ico del',title:'Delete table',onclick:()=>{if(confirm('Delete table "'+t.title+'"?')){p.tables.splice(ti,1);touch(p);render()}}},'🗑'))));
+
+  const tb=h('table',{class:'t'});
+  const ctl=h('tr');
+  for(let c=0;c<t.cols;c++)ctl.append(colCtl(t,c,{
+    move:(f,to)=>{t.rows.forEach(r=>{const [x]=r.splice(f,1);r.splice(to,0,x)});touch(p);render()},
+    ins:()=>{t.rows.forEach((r,ri)=>r.splice(c+1,0,{v:t.header&&ri===0?'New column':''}));t.cols++;touch(p);render()},
+    del:()=>{if(t.cols<=1)return;if(confirm('Delete this column?')){t.rows.forEach(r=>r.splice(c,1));t.cols--;touch(p);render()}}}));
+  ctl.append(h('td'));tb.append(ctl);
+  t.rows.forEach((r,ri)=>{
+    const tr=h('tr');
+    r.forEach((cell,ci)=>{
+      const cls='cell'+(t.header&&ri===0?' hdr':(t.labelCol&&ci===0?' lab':''));
+      let inner;
+      if(cell.k==='coord')inner=coordCell(p,cell);
+      else inner=editable(h('div',{class:cls}),cell.v,v=>{cell.v=v;touch(p);if(curChips&&curChips.p===p)drawChips(p,curChips.box)});
+      tr.append(h('td',inner));
+    });
+    tr.append(rowCtl(tr,t,ri,{
+      move:(f,to)=>{const [x]=t.rows.splice(f,1);t.rows.splice(to,0,x);touch(p);render()},
+      ins:()=>{t.rows.splice(ri+1,0,Array.from({length:t.cols},blankCell));touch(p);render()},
+      del:()=>{if(t.rows.length<=1)return;t.rows.splice(ri,1);touch(p);render()}}));
+    tb.append(tr);
+  });
+  card.append(h('div',{class:'twrap'},tb),h('div',{class:'cfoot'},
+    h('button',{class:'btn soft sm',onclick:()=>{t.rows.push(Array.from({length:t.cols},blankCell));touch(p);render()}},'+ Row'),
+    h('button',{class:'btn soft sm',onclick:()=>{t.cols++;t.rows.forEach((r,ri)=>r.push({v:t.header&&ri===0?'New column':''}));touch(p);render()}},'+ Column')));
+  return card;
+}
+
+/* the "Layout curent Windpro" cell: first line + coordinates button */
+function coordCell(p,cell){
+  const split=()=>{const i=cell.v.indexOf('\n');return i<0?[cell.v,'']:[cell.v.slice(0,i),cell.v.slice(i+1)]};
+  const [a,b]=split();
+  const first=editable(h('div',{class:'first'}),a,v=>{cell.v=v.replace(/\n/g,' ')+(split()[1]!==''||true?'\n'+split()[1]:'');touch(p)});
+  const rest=editable(h('div',{class:'coordrest'}),b,v=>{cell.v=split()[0]+'\n'+v;touch(p)});
+  first.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();rest.focus()}});
+  const box=h('div',{class:'cell'},
+    h('div',{class:'coordhead'},first,h('button',{class:'btn green sm',onclick:()=>coordModal(p)},'📍 See current coordinates')),rest);
+  return box;
+}
+
+/* ============ modal ============ */
+function modal(title,body,footer,small){
+  closeModal();
+  const m=h('div',{class:'modal',style:small?'max-width:460px':''},
+    h('div',{class:'mhead'},h('h2',title),h('button',{class:'ico',onclick:closeModal,title:'Close'},'✕')),
+    h('div',{class:'mbody'},body),footer&&h('div',{class:'mbar'},footer));
+  const ov=h('div',{class:'ov',id:'ov',onmousedown:e=>{if(e.target===ov)closeModal()}},m);
+  document.body.append(ov);return m;
+}
+function closeModal(){const o=document.getElementById('ov');if(o)o.remove()}
+
+/* ============ coordinates ============ */
+function coordModal(p){
+  const c=p.coords=p.coords||{cols:['User label','Y (east)','X (north)','Z [m]'],rows:[]};
+  const body=h('div'),count=h('span',{class:'count'});
+  const m=modal('Current coordinates · '+p.name,body,null);
+  const bar=h('div',{class:'mbar'},
+    h('label',{class:'btn sm'},'⬆ Import from Excel',h('input',{type:'file',accept:'.xlsx,.xls,.xlsm,.csv,.txt',style:'display:none',onchange:e=>{readFile(e.target.files[0],p,redraw);e.target.value=''}})),
+    h('button',{class:'btn sm',onclick:()=>pasteBox(p,redraw)},'📋 Paste from windPRO / Excel'),
+    h('span',{class:'sp'}),
+    h('button',{class:'btn soft sm',onclick:()=>exportCoords(p)},'⬇ Export Excel'),
+    h('button',{class:'btn soft sm',onclick:()=>{if(confirm('Remove all turbine rows?')){c.rows=[];touch(p);redraw()}}},'Clear rows'),count);
+  m.insertBefore(bar,m.querySelector('.mbody'));
+  m.append(h('div',{class:'mfoot'},'From windPRO: copy the turbine list (WTG table) and use “Paste”, or save it to Excel and use “Import”. Only User label, X, Y and Z are kept. Cells are editable; use + Column for anything extra.'));
+  function redraw(){
+    body.innerHTML='';
+    count.textContent=c.rows.length+' turbines';
+    const tb=h('table',{class:'t'});
+    const ctl=h('tr');c.cols.forEach((_,i)=>ctl.append(colCtl(c,i,{
+      move:(f,to)=>{const mv=a=>{const [x]=a.splice(f,1);a.splice(to,0,x)};mv(c.cols);c.rows.forEach(mv);touch(p);redraw()},
+      ins:()=>{c.cols.splice(i+1,0,'New column');c.rows.forEach(r=>r.splice(i+1,0,''));touch(p);redraw()},
+      del:()=>{if(c.cols.length<=1)return;if(confirm('Delete column "'+c.cols[i]+'"?')){c.cols.splice(i,1);c.rows.forEach(r=>r.splice(i,1));touch(p);redraw()}}})));
+    ctl.append(h('td'));tb.append(ctl);
+    const hr=h('tr');c.cols.forEach((n,i)=>hr.append(h('td',editable(h('div',{class:'cell hdr'}),n,v=>{c.cols[i]=v;touch(p)}))));hr.append(h('td'));tb.append(hr);
+    c.rows.forEach((r,ri)=>{
+      const tr=h('tr');
+      c.cols.forEach((_,ci)=>tr.append(h('td',editable(h('div',{class:'cell'+(ci===0?' lab':'')}),r[ci]||'',v=>{r[ci]=v;touch(p)}))));
+      tr.append(rowCtl(tr,c,ri,{
+        move:(f,to)=>{const [x]=c.rows.splice(f,1);c.rows.splice(to,0,x);touch(p);redraw()},
+        ins:()=>{c.rows.splice(ri+1,0,c.cols.map(()=>''));touch(p);redraw()},
+        del:()=>{c.rows.splice(ri,1);touch(p);redraw()}}));tb.append(tr);
+    });
+    body.append(h('div',{class:'twrap'},tb),h('div',{class:'cfoot'},
+      h('button',{class:'btn soft sm',onclick:()=>{c.rows.push(c.cols.map(()=>''));touch(p);redraw()}},'+ Row'),
+      h('button',{class:'btn soft sm',onclick:()=>{c.cols.push('New column');c.rows.forEach(r=>r.push(''));touch(p);redraw()}},'+ Column')));
+  }
+  redraw();
+}
+
+function pasteBox(p,done){
+  const ta=h('textarea',{class:'paste',placeholder:'Paste here (Ctrl+V). Copy the turbine table from windPRO or cells from Excel, header row included.'});
+  const m=modal('Paste turbine table',[ta],[h('button',{class:'btn',onclick:()=>{
+    const rows=ta.value.split(/\r?\n/).filter(l=>l.trim()).map(l=>l.split('\t'));
+    if(rows.length<2){toast('Paste a table with a header row and at least one turbine');return}
+    mapStep(p,rows,done);}},'Continue')]);
+  setTimeout(()=>ta.focus(),30);
+}
+function readFile(f,p,done){
+  if(!f)return;
+  const isText=/\.(csv|txt)$/i.test(f.name);
+  if(!isText&&!window.XLSX){toast('Excel reader could not load (no internet). Copy the cells in Excel and use “Paste” instead.');return}
+  const fr=new FileReader();
+  fr.onload=()=>{
+    try{
+      let rows;
+      if(isText){
+        const t=fr.result,d=t.includes('\t')?'\t':(t.split('\n')[0].split(';').length>t.split('\n')[0].split(',').length?';':',');
+        rows=t.split(/\r?\n/).filter(l=>l.trim()).map(l=>l.split(d).map(s=>s.replace(/^"|"$/g,'')));
+      }else{
+        const wb=XLSX.read(fr.result,{type:'array'});
+        if(wb.SheetNames.length>1){sheetPick(wb,p,done);return}
+        rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:'',raw:false});
+      }
+      mapStep(p,rows,done);
+    }catch(e){toast('Could not read that file')}
+  };
+  isText?fr.readAsText(f):fr.readAsArrayBuffer(f);
+}
+function sheetPick(wb,p,done){
+  const sel=h('select',{style:'padding:8px;border-radius:10px;border:0;background:var(--sky-10);font:inherit'},wb.SheetNames.map(n=>h('option',n)));
+  modal('Which sheet?',[h('p','This workbook has several sheets.'),sel],[h('button',{class:'btn',onclick:()=>{
+    mapStep(p,XLSX.utils.sheet_to_json(wb.Sheets[sel.value],{header:1,defval:'',raw:false}),done)}},'Continue')],true);
+}
+
+/* match columns: windPRO says East/North/Z/User label; the Excel model says Y (east)/X (north) */
+function guess(headers){
+  const n=headers.map(s=>String(s||'').toLowerCase().trim());
+  const find=res=>{for(const re of res){const i=n.findIndex(x=>re.test(x));if(i>=0)return i}return -1};
+  return {
+    label:find([/user\s*label/,/^label$/,/^name$/]),
+    y:find([/^y\s*\(?east/,/^east/,/easting/,/^y$/,/^y[\s\[(]/]),
+    x:find([/^x\s*\(?north/,/^north/,/northing/,/^x$/,/^x[\s\[(]/]),
+    z:find([/^z\b/,/^z\s*\[/,/elevation/,/height above/,/^altitude/])
+  };
+}
+function mapStep(p,rows,done){
+  // header row = first of the first 15 rows that matches the most known names
+  let hi=0,best=-1;
+  rows.slice(0,15).forEach((r,i)=>{const g=guess(r);const s=Object.values(g).filter(v=>v>=0).length;if(s>best){best=s;hi=i}});
+  const head=rows[hi].map(s=>String(s||'').trim()),body=rows.slice(hi+1).filter(r=>r.some(v=>String(v).trim()!==''));
+  const g=guess(head);
+  const opts=()=>[h('option',{value:-1},'(none)'),...head.map((s,i)=>h('option',{value:i},s||'Column '+(i+1)))];
+  const mk=(lab,key)=>{const s=h('select',opts());s.value=g[key];return [h('label',lab,s),s]};
+  const [l1,sL]=mk('User label','label'),[l2,sY]=mk('Y (east) / East','y'),[l3,sX]=mk('X (north) / North','x'),[l4,sZ]=mk('Z [m] height','z');
+  const mode=h('select',{style:'padding:8px;border-radius:10px;border:0;background:var(--sky-10);font:inherit'},h('option',{value:'replace'},'Replace the current coordinates'),h('option',{value:'append'},'Add to the current coordinates'));
+  modal('Choose the columns to keep',[
+    h('div',{class:'notice'},body.length+' turbines found. Everything else in the file (turbine type, power, hub height, …) is left out.'),
+    h('div',{class:'map'},l1,l2,l3,l4),mode],
+    [h('button',{class:'btn',onclick:()=>{
+      const pick=(r,s)=>s.value>=0?String(r[s.value]??'').trim():'';
+      const out=body.map(r=>[pick(r,sL),pick(r,sY),pick(r,sX),pick(r,sZ)]);
+      p.coords=p.coords||{cols:[],rows:[]};
+      const std=['User label','Y (east)','X (north)','Z [m]'];
+      if(mode.value==='replace'||!p.coords.cols.length){p.coords.cols=std;p.coords.rows=out}
+      else{ // append: place into the existing columns by name, extra columns stay empty
+        out.forEach(o=>p.coords.rows.push(p.coords.cols.map(cn=>{const i=std.findIndex(s=>s.toLowerCase()===cn.toLowerCase());return i>=0?o[i]:''})));
+      }
+      touch(p);closeModal();coordModal(p);toast(out.length+' turbines imported');}},'Import')]);
+}
+function exportCoords(p){
+  const c=p.coords,aoa=[c.cols,...c.rows.map(r=>r.map(v=>v!==''&&!isNaN(v)?Number(v):v))];
+  const nm=(p.name||'project').replace(/[^\w\- ]/g,'')+' - coordinates';
+  if(window.XLSX){const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(aoa),'Coordinates');XLSX.writeFile(wb,nm+'.xlsx')}
+  else{const a=h('a',{href:URL.createObjectURL(new Blob([aoa.map(r=>r.join(',')).join('\n')],{type:'text/csv'})),download:nm+'.csv'});document.body.append(a);a.click();a.remove()}
+}
+
+/* keep several windows (popped-out projects) in sync */
+window.addEventListener('storage',e=>{
+  if(e.key!==KEY||!e.newValue)return;
+  const a=document.activeElement;
+  if(a&&(a.isContentEditable||a.tagName==='INPUT'||a.tagName==='TEXTAREA')||document.getElementById('ov'))return;
+  try{state=JSON.parse(e.newValue);render()}catch(_){}
+});
+render();
+</script>
+</body>
+</html>
